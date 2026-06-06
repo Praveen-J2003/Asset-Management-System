@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Asset Assignment</title>
+    <link rel="stylesheet" href="../css-files/output.css">
+    <!-- SheetJS for Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- jsPDF and autoTable -->
+    <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-900">
+
+    <!-- ========== START OF NAVBAR (embedded) ========== -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+        <div class="flex h-[72px] items-center justify-between px-4 md:px-8 lg:px-12">
+            <div class="flex shrink-0 items-center gap-2">
+                <button id="menuButton" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                    aria-label="Open navigation" aria-expanded="false">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-3">
+                    <img src="../images/Logo.jpg" alt="Codentrix Technologies Logo"
+                        class="h-11 w-11 rounded-full bg-white object-contain">
+                    <span class="hidden text-xl font-bold tracking-tight text-black sm:block">Codentrix</span>
+                </div>
+            </div>
+
+            <nav id="mainNavigation"
+                class="absolute left-0 top-[72px] hidden w-full border-t border-slate-100 bg-white px-4 py-4 shadow-md lg:static lg:ml-12 lg:flex lg:w-auto lg:flex-1 lg:items-center lg:justify-start lg:gap-10 lg:border-0 lg:p-0 lg:shadow-none"
+                aria-label="Main navigation">
+                <a href="dashboard.html"
+                    class="block py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Dashboard</a>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Masters
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="category_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Category
+                            Master</a>
+                        <a href="asset_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Master</a>
+                        <a href="employee_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Employee
+                            Master</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Transactions
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="asset_assignment.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Assignment</a>
+                        <a href="asset_return.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Return</a>
+                        <a href="asset_transfer.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Transfer</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Reports
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-44 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="audit_log.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Audit
+                            Log</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="relative group ml-auto order-2 md:order-3 flex items-center gap-2 cursor-pointer">
+                <div
+                    class="w-9 h-9 md:w-10 md:h-10 bg-blue-600 rounded-full flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="hidden sm:block">
+                    <p class="text-gray-800 font-semibold text-sm" id="profileNameNav">Admin</p>
+                    <p class="text-gray-500 text-xs">Admin</p>
+                </div>
+                <i class="fas fa-chevron-down text-gray-500 text-xs transition-transform group-hover:rotate-180"></i>
+
+                <!-- Profile Dropdown Menu -->
+                <div
+                    class="dropdown-menu absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white border border-gray-200 rounded-xl shadow-xl opacity-0 invisible -translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-30 origin-top-right max-w-[calc(100vw-1.5rem)]">
+                    <div class="px-4 py-4 border-b border-gray-100 rounded-t-xl bg-gray-50 flex items-center gap-3">
+                        <div class="w-11 h-11 bg-blue-600 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-gray-800 font-semibold" id="profileNameDropdown">Admin</p>
+                            <p class="text-gray-500 text-xs">Admin</p>
+                            <p class="text-gray-500 text-xs mt-1 break-all" id="profileEmail">admin@codentrix.com</p>
+                        </div>
+                    </div>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-user-circle w-4 text-gray-500"></i> My Profile
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-lock w-4 text-gray-500"></i> Change Password
+                    </a>
+                    <hr class="my-1 border-gray-100 my-1">
+                    <button id="logoutButton"
+                        class="flex items-center gap-3 w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 rounded-b-xl transition">
+                        <i class="fas fa-sign-out-alt w-4"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- ========== END OF NAVBAR ========== -->
+
+    <main class="px-4 py-6 md:px-8 lg:px-9 lg:py-7">
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Asset Assignment</h1>
+            <div id="addButtonContainer">
+                <button id="showFormBtn"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow text-sm font-medium transition">+
+                    Assign New Asset</button>
+            </div>
+        </div>
+
+        <!-- Assignment Form (hidden by default) -->
+        <div id="assignmentFormContainer" class="hidden mb-8">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4">New Assignment</h2>
+                <form id="assignmentForm">
+                    <div class="form-grid">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Asset Name <span
+                                    class="text-red-500">*</span></label>
+                            <select id="assetSelect" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">-- Select Asset (Available only) --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Employee Name <span
+                                    class="text-red-500">*</span></label>
+                            <select id="employeeSelect" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">-- Select Employee --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Assign Date <span
+                                    class="text-red-500">*</span></label>
+                            <input type="date" id="issueDate" required
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="flex gap-3 justify-end mt-6">
+                        <button type="button" id="cancelFormBtn"
+                            class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition hover:bg-indigo-700">Assign
+                            Asset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SEARCH + EXPORT BUTTONS (same row) -->
+        <div id="assignmentSearchContainer" class="mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                <div class="flex-1" style="max-width: 360px;">
+                    <!-- <label class="block text-sm font-medium text-slate-700 mb-1">Search</label> -->
+                    <div class="relative">
+                        <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search by Asset or Employee..."
+                            class="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div class="flex gap-2 shrink-0 items-end pb-0.5">
+                    <a href="assignment_history.html"
+                        class="px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition text-sm font-medium">
+                        View Assignment History
+                    </a>
+                    <button id="excelExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-green-50 hover:border-green-300 transition"
+                        title="Export to Excel">
+                        <img src="../images/excel.png" alt="Export to Excel" class="w-5 h-5 object-contain">
+                    </button>
+                    <button id="pdfExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-red-50 hover:border-red-300 transition"
+                        title="Export to PDF">
+                        <img src="../images/pdf.png" alt="Export to PDF" class="w-5 h-5 object-contain">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments Table -->
+        <div id="assignmentsTableContainer">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm min-w-[800px]">
+                        <thead class="bg-slate-100 border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">S.No</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Asset</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Employee</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Assigned Date</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentsTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center py-6 text-slate-500">Loading assignments...</th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination footer (right-aligned) -->
+        <div id="paginationControls" class="mt-6 flex items-center justify-end gap-2">
+            <button type="button" id="prevPageBtn"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
+            <div id="pageNumbers" class="flex items-center gap-2"></div>
+            <button type="button" id="nextPageBtn"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
+        </div>
+    </main>
+
+    <style>
+        /* Dropdown menus hidden by default, shown on hover */
+        .nav-dropdown .dropdown-menu,
+        .group .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-0.5rem);
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            /* thin light gray border, not thick black */
+        }
+
+        .nav-dropdown:hover .dropdown-menu,
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            display: block !important;
+        }
+
+        /* Ensure profile icon doesn't get thick border on hover */
+        .group .bg-blue-600 {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* Ensure main navigation hides on mobile correctly */
+        #mainNavigation {
+            transition: all 0.2s ease;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+
+    <!-- Navbar JavaScript -->
+    <script>
+        (function () {
+            // Get logged-in username from sessionStorage (no fallback, redirect if missing)
+            const username = sessionStorage.getItem("currentUser");
+            if (!username) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Set profile name in both navbar and dropdown
+            const profileNameNav = document.getElementById("profileNameNav");
+            const profileNameDropdown = document.getElementById("profileNameDropdown");
+            const profileEmail = document.getElementById("profileEmail");
+            if (profileNameNav) profileNameNav.textContent = username;
+            if (profileNameDropdown) profileNameDropdown.textContent = username;
+            // You can set a default email or fetch from session if stored
+            if (profileEmail) profileEmail.textContent = username.toLowerCase() + "@codentrix.com";
+
+            const menuBtn = document.getElementById("menuButton");
+            const navigation = document.getElementById("mainNavigation");
+            function toggleMenu() {
+                if (window.innerWidth < 1024) {
+                    navigation.classList.toggle("hidden");
+                    menuBtn.setAttribute("aria-expanded", !navigation.classList.contains("hidden"));
+                }
+            }
+            if (menuBtn && navigation) {
+                const newMenuBtn = menuBtn.cloneNode(true);
+                menuBtn.parentNode.replaceChild(newMenuBtn, menuBtn);
+                newMenuBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+            }
+            window.addEventListener("resize", () => {
+                if (window.innerWidth >= 1024) {
+                    navigation.classList.remove("hidden");
+                    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+                }
+            });
+            const logoutBtn = document.getElementById("logoutButton");
+            if (logoutBtn) {
+                const newLogoutBtn = logoutBtn.cloneNode(true);
+                logoutBtn.parentNode.replaceChild(newLogoutBtn, logoutBtn);
+                newLogoutBtn.addEventListener("click", () => {
+                    sessionStorage.clear();
+                    window.location.href = "login.html";
+                });
+            }
+        })();
+    </script>
+
+    <!-- Assignment logic with search, pagination and export -->
+    <script>
+        // Helper functions
+        function loadData(key, defaultValue) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+            console.log(`[localStorage] Saved ${key}:`, data);
+        }
+        function addAuditLog(action, details) {
+            let logs = loadData('assetMgmt_auditLogs', []);
+            // If details is an object, stringify it; otherwise keep as is
+            const detailsStr = typeof details === 'object' ? JSON.stringify(details) : details;
+            logs.push({
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                user: sessionStorage.getItem('currentUser') || 'admin',
+                action: action,
+                details: detailsStr
+            });
+            saveData('assetMgmt_auditLogs', logs);
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, (m) => {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Data stores
+        let assets = loadData('assetMgmt_assets', []);
+        let employees = loadData('assetMgmt_employees', []);
+        let assignments = loadData('assetMgmt_assignments', []);
+
+        function getAvailableAssets() {
+            return assets.filter(asset => asset.status === 'Available');
+        }
+
+        function getActiveAssignments() {
+            return assignments.filter(ass => !ass.returnDate);
+        }
+
+        // Search and Pagination variables
+        const rowsPerPage = 3;
+        let currentPage = 1;
+        const searchInput = document.getElementById('searchInput');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageNumbersDiv = document.getElementById('pageNumbers');
+        const paginationControls = document.getElementById('paginationControls');
+
+        // Filter assignments based on search term (asset id/name or employee code/name)
+        function getFilteredAssignments() {
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const active = getActiveAssignments();
+            if (!searchTerm) return active;
+            return active.filter(ass => {
+                const asset = assets.find(a => a.id == ass.assetId);
+                const employee = employees.find(e => e.id == ass.employeeId);
+                if (!asset || !employee) return false;
+                const assetStr = `${asset.assetId} ${asset.name}`.toLowerCase();
+                const empStr = `${employee.empCode} ${employee.fullName}`.toLowerCase();
+                return assetStr.includes(searchTerm) || empStr.includes(searchTerm);
+            });
+        }
+
+        function renderPaginationButtons(totalPages) {
+            if (!pageNumbersDiv) return;
+            pageNumbersDiv.innerHTML = '';
+            const firstVisiblePage = currentPage === 1 ? 1 : currentPage - 1;
+            const lastVisiblePage = Math.min(totalPages, firstVisiblePage + 1);
+            for (let page = firstVisiblePage; page <= lastVisiblePage; page++) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = page;
+                button.className = page === currentPage
+                    ? 'h-9 w-9 rounded-lg bg-indigo-600 text-sm font-semibold text-white'
+                    : 'h-9 w-9 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900';
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    renderAssignmentsTable();
+                });
+                pageNumbersDiv.appendChild(button);
+            }
+        }
+
+        function renderAssignmentsTable() {
+            const tbody = document.getElementById('assignmentsTableBody');
+            if (!tbody) return;
+
+            const filtered = getFilteredAssignments();
+            let rowsAdded = 0;   // <<< ADD THIS LINE
+
+            tbody.innerHTML = '';
+
+            // Loop through all filtered assignments (not paginated yet) to count valid rows
+            filtered.forEach((ass, idx) => {
+                const asset = assets.find(a => a.id == ass.assetId);
+                const employee = employees.find(e => e.id == ass.employeeId);
+                if (!asset || !employee) return;
+                rowsAdded++;
+            });
+
+            // If no valid rows, show empty message and hide pagination
+            if (rowsAdded === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-500">No active assignments.</th>';
+                if (paginationControls) paginationControls.classList.add('hidden');
+                return;
+            }
+
+            // Now apply pagination based on valid rows
+            const totalPages = Math.ceil(rowsAdded / rowsPerPage);
+            if (currentPage > totalPages) currentPage = totalPages;
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            let displayedCount = 0;
+            let globalIndex = 0;
+
+            filtered.forEach((ass) => {
+                const asset = assets.find(a => a.id == ass.assetId);
+                const employee = employees.find(e => e.id == ass.employeeId);
+                if (!asset || !employee) return;
+                globalIndex++;
+                if (globalIndex > startIndex && displayedCount < rowsPerPage) {
+                    displayedCount++;
+                    const serialNumber = startIndex + displayedCount;
+                    const row = tbody.insertRow();
+                    row.className = 'border-b border-slate-100 hover:bg-slate-50';
+                    row.innerHTML = `
+                <td class="px-4 py-2 text-left">${serialNumber}</th>
+                <td class="px-4 py-2">${escapeHtml(asset.assetId)} - ${escapeHtml(asset.name)}</th>
+                <td class="px-4 py-2">${escapeHtml(employee.empCode)} - ${escapeHtml(employee.fullName)}</th>
+                <td class="px-4 py-2">${ass.assignedDate}</th>
+                <td class="px-4 py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Assigned</span></th>
+            `;
+                }
+            });
+
+            if (paginationControls) paginationControls.classList.remove('hidden');
+            if (prevPageBtn) prevPageBtn.disabled = currentPage === 1;
+            if (nextPageBtn) nextPageBtn.disabled = currentPage === totalPages;
+            renderPaginationButtons(totalPages);
+        }
+
+        // Dropdowns
+        function populateAssetDropdown() {
+            const select = document.getElementById('assetSelect');
+            if (!select) return;
+            const available = getAvailableAssets();
+            select.innerHTML = '<option value="">-- Select Asset (Available only) --</option>';
+            available.forEach(asset => {
+                select.innerHTML += `<option value="${asset.id}">${asset.assetId} - ${asset.name}</option>`;
+            });
+        }
+
+        function populateEmployeeDropdown() {
+            const select = document.getElementById('employeeSelect');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- Select Employee --</option>';
+            employees.forEach(emp => {
+                select.innerHTML += `<option value="${emp.id}">${emp.empCode} - ${emp.fullName}</option>`;
+            });
+        }
+
+        // Form show/hide – MODIFIED to also hide/show pagination
+        function showForm(show = true) {
+            const formContainer = document.getElementById('assignmentFormContainer');
+            const tableContainer = document.getElementById('assignmentsTableContainer');
+            const searchContainer = document.getElementById('assignmentSearchContainer');
+            const addButtonContainer = document.getElementById('addButtonContainer');
+            if (show) {
+                formContainer.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+                if (searchContainer) searchContainer.classList.add('hidden');
+                addButtonContainer.classList.add('hidden');
+                // Hide pagination when form opens
+                if (paginationControls) paginationControls.classList.add('hidden');
+                populateAssetDropdown();
+                populateEmployeeDropdown();
+                document.getElementById('issueDate').valueAsDate = new Date();
+            } else {
+                formContainer.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+                if (searchContainer) searchContainer.classList.remove('hidden');
+                addButtonContainer.classList.remove('hidden');
+                // Re‑render the table (which will show pagination only if needed)
+                renderAssignmentsTable();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('assignmentForm').reset();
+            document.getElementById('issueDate').valueAsDate = new Date();
+        }
+
+        // Submit assignment
+        document.getElementById('assignmentForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const assetId = parseInt(document.getElementById('assetSelect').value);
+            const employeeId = parseInt(document.getElementById('employeeSelect').value);
+            const issueDate = document.getElementById('issueDate').value;
+
+            if (!assetId) { alert('Please select an asset.'); return; }
+            if (!employeeId) { alert('Please select an employee.'); return; }
+            if (!issueDate) { alert('Please select the issue date.'); return; }
+
+            const asset = assets.find(a => a.id === assetId);
+            if (!asset || asset.status !== 'Available') {
+                alert('Selected asset is no longer available. Please refresh.');
+                populateAssetDropdown();
+                return;
+            }
+
+            const newAssignment = {
+                id: Date.now(),
+                assetId: assetId,
+                employeeId: employeeId,
+                assignedDate: issueDate,
+                returnDate: null,
+                createdAt: new Date().toISOString()
+            };
+            assignments.push(newAssignment);
+            asset.status = 'Assigned';
+            asset.updatedAt = new Date().toISOString();
+
+            saveData('assetMgmt_assets', assets);
+            saveData('assetMgmt_assignments', assignments);
+            const employee = employees.find(e => e.id == employeeId);
+            const employeeName = employee ? `${employee.empCode} (${employee.fullName})` : 'Unknown';
+            addAuditLog('Assign Asset', `${asset.assetId} (${asset.name}) assigned to ${employeeName} on ${issueDate}`);
+
+            currentPage = 1;
+            renderAssignmentsTable();
+            showForm(false);
+            resetForm();
+        });
+
+        // Cancel button
+        document.getElementById('cancelFormBtn').addEventListener('click', () => {
+            resetForm();
+            showForm(false);
+        });
+
+        // Show form button
+        document.getElementById('showFormBtn').addEventListener('click', () => {
+            resetForm();
+            showForm(true);
+        });
+
+        // Search event
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                currentPage = 1;
+                renderAssignmentsTable();
+            });
+        }
+
+        // Pagination events
+        if (prevPageBtn) {
+            prevPageBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderAssignmentsTable();
+                }
+            });
+        }
+        if (nextPageBtn) {
+            nextPageBtn.addEventListener('click', () => {
+                const filtered = getFilteredAssignments();
+                const totalPages = Math.ceil(filtered.length / rowsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderAssignmentsTable();
+                }
+            });
+        }
+
+        // ==================== EXPORT FUNCTIONS ====================
+        function getExportData() {
+            const filtered = getFilteredAssignments();
+            return filtered.map((ass, idx) => {
+                const asset = assets.find(a => a.id == ass.assetId);
+                const employee = employees.find(e => e.id == ass.employeeId);
+                return {
+                    "S.No": idx + 1,
+                    "Asset": asset ? `${asset.assetId} - ${asset.name}` : 'Unknown',
+                    "Employee": employee ? `${employee.empCode} - ${employee.fullName}` : 'Unknown',
+                    "Issue Date": ass.assignedDate,
+                    "Status": "Assigned"
+                };
+            });
+        }
+
+        function exportToExcel() {
+            const data = getExportData();
+            if (data.length === 0) { alert("No data to export."); return; }
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Assignments");
+            XLSX.writeFile(wb, `Assignments_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+        }
+
+        function exportToPDF() {
+            const filtered = getFilteredAssignments();
+            if (filtered.length === 0) { alert("No data to export."); return; }
+            const jspdfLib = window.jspdf || window;
+            if (typeof jspdfLib.jsPDF !== 'function') { alert("PDF library not loaded."); return; }
+            const doc = new jspdfLib.jsPDF("landscape");
+            doc.setFontSize(16);
+            doc.text("Asset Assignment Report", 14, 15);
+            const tableData = filtered.map((ass, idx) => {
+                const asset = assets.find(a => a.id == ass.assetId);
+                const employee = employees.find(e => e.id == ass.employeeId);
+                return [
+                    idx + 1,
+                    asset ? `${asset.assetId} - ${asset.name}` : 'Unknown',
+                    employee ? `${employee.empCode} - ${employee.fullName}` : 'Unknown',
+                    ass.assignedDate,
+                    "Assigned"
+                ];
+            });
+            if (typeof doc.autoTable !== 'function') { alert("PDF table plugin not loaded."); return; }
+            doc.autoTable({
+                startY: 25,
+                head: [["S.No", "Asset", "Employee", "Issue Date", "Status"]],
+                body: tableData,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+            doc.save(`Assignments_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.pdf`);
+        }
+
+        // Export button listeners
+        document.getElementById('excelExportBtn').addEventListener('click', exportToExcel);
+        document.getElementById('pdfExportBtn').addEventListener('click', exportToPDF);
+
+        // Set default issue date and initial render
+        document.getElementById('issueDate').valueAsDate = new Date();
+        renderAssignmentsTable();
+    </script>
+</body>
+
+</html>

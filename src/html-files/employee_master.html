@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Employee Master</title>
+    <link rel="stylesheet" href="../css-files/output.css">
+    <!-- SheetJS for Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- jsPDF and autoTable (using unpkg, more reliable) -->
+    <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-900">
+
+    <!-- ========== NAVBAR (exactly as yours) ========== -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+        <div class="flex h-[72px] items-center justify-between px-4 md:px-8 lg:px-12">
+            <div class="flex shrink-0 items-center gap-2">
+                <button id="menuButton" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                    aria-label="Open navigation" aria-expanded="false">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-3">
+                    <img src="../images/Logo.jpg" alt="Codentrix Technologies Logo"
+                        class="h-11 w-11 rounded-full bg-white object-contain">
+                    <span class="hidden text-xl font-bold tracking-tight text-black sm:block">Codentrix</span>
+                </div>
+            </div>
+
+            <nav id="mainNavigation"
+                class="absolute left-0 top-[72px] hidden w-full border-t border-slate-100 bg-white px-4 py-4 shadow-md lg:static lg:ml-12 lg:flex lg:w-auto lg:flex-1 lg:items-center lg:justify-start lg:gap-10 lg:border-0 lg:p-0 lg:shadow-none"
+                aria-label="Main navigation">
+                <a href="dashboard.html"
+                    class="block py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Dashboard</a>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Masters
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="category_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Category
+                            Master</a>
+                        <a href="asset_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Master</a>
+                        <a href="employee_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Employee
+                            Master</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Transactions
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="asset_assignment.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Assignment</a>
+                        <a href="asset_return.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Return</a>
+                        <a href="asset_transfer.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Transfer</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Reports
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-44 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="audit_log.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Audit
+                            Log</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="relative group ml-auto order-2 md:order-3 flex items-center gap-2 cursor-pointer">
+                <div
+                    class="w-9 h-9 md:w-10 md:h-10 bg-blue-600 rounded-full flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="hidden sm:block">
+                    <p class="text-gray-800 font-semibold text-sm" id="profileNameNav">Admin</p>
+                    <p class="text-gray-500 text-xs">Admin</p>
+                </div>
+                <i class="fas fa-chevron-down text-gray-500 text-xs transition-transform group-hover:rotate-180"></i>
+
+                <!-- Profile Dropdown Menu -->
+                <div
+                    class="dropdown-menu absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white border border-gray-200 rounded-xl shadow-xl opacity-0 invisible -translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-30 origin-top-right max-w-[calc(100vw-1.5rem)]">
+                    <div class="px-4 py-4 border-b border-gray-100 rounded-t-xl bg-gray-50 flex items-center gap-3">
+                        <div class="w-11 h-11 bg-blue-600 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-gray-800 font-semibold" id="profileNameDropdown">Admin</p>
+                            <p class="text-gray-500 text-xs">Admin</p>
+                            <p class="text-gray-500 text-xs mt-1 break-all" id="profileEmail">admin@codentrix.com</p>
+                        </div>
+                    </div>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-user-circle w-4 text-gray-500"></i> My Profile
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-lock w-4 text-gray-500"></i> Change Password
+                    </a>
+                    <hr class="border-gray-100 my-1">
+                    <button id="logoutButton"
+                        class="flex items-center gap-3 w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 rounded-b-xl transition">
+                        <i class="fas fa-sign-out-alt w-4"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-4 py-6 md:px-8 lg:px-9 lg:py-7">
+        <!-- Header -->
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Employee Master</h1>
+            <div id="addButtonContainer">
+                <button id="showFormBtn"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow text-sm font-medium transition">+
+                    Add New Employee</button>
+            </div>
+        </div>
+
+        <!-- Employee Form (hidden) -->
+        <div id="employeeFormContainer" class="hidden mb-8">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <form id="employeeForm">
+                    <input type="hidden" id="editId" value="">
+                    <div class="form-grid">
+                        <div class="space-y-4">
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Employee Code <span
+                                        class="text-red-500">*</span></label>
+                                <input type="text" id="empCode" required
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="e.g., EMP001">
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Full Name <span
+                                        class="text-red-500">*</span></label>
+                                <input type="text" id="fullName" required
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="e.g., John Doe">
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                                <select id="department"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="">-- Select Department --</option>
+                                    <option value="IT">IT</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Sales">Sales</option>
+                                </select>
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                                <input type="email" id="email"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="employee@company.com">
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Mobile Number</label>
+                                <input type="tel" id="mobile"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="10-digit mobile number">
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Date of Joining</label>
+                                <input type="date" id="doj"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Employment Type</label>
+                                <select id="employmentType"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Intern">Intern</option>
+                                </select>
+                            </div>
+                            <div><label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                                <select id="status"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 justify-end mt-6">
+                        <button type="button" id="cancelFormBtn"
+                            class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+                        <button type="submit" id="submitBtn"
+                            class="rounded-lg bg-indigo-600 px-4 py-2 text-white transition hover:bg-indigo-700">Save
+                            Employee</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SEARCH BAR + EXPORT BUTTONS -->
+        <div id="employeeSearchContainer" class="mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                <div class="flex-1" style="max-width: 360px;">
+                    <!-- <label class="block text-sm font-medium text-slate-700 mb-1">Search</label> -->
+                    <div class="relative">
+                        <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                        </svg>
+                        <input type="text" id="employeeSearchInput" placeholder="Search by Employee Code or Name..."
+                            class="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button id="excelExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-green-50 hover:border-green-300 transition"
+                        title="Export to Excel">
+                        <img src="../images/excel.png" alt="Export to Excel" class="w-5 h-5 object-contain">
+                    </button>
+                    <button id="pdfExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-red-50 hover:border-red-300 transition"
+                        title="Export to PDF">
+                        <img src="../images/pdf.png" alt="Export to PDF" class="w-5 h-5 object-contain">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employees Table -->
+        <div id="employeesTableContainer">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm min-w-[900px]">
+                        <thead class="bg-slate-100 border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">S.No</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Emp Code</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Full Name</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Department</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Email</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Mobile</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">DOJ</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Employment</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Status</th>
+                                <th class="px-4 py-3 text-center font-semibold text-slate-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <tr>
+                                <td colspan="10" class="text-center py-6 text-slate-500">Loading employees...</th>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination footer (right-aligned) -->
+        <div id="paginationControls" class="mt-6 flex items-center justify-end gap-2">
+            <button type="button" id="prevPageBtn"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
+            <div id="pageNumbers" class="flex items-center gap-2"></div>
+            <button type="button" id="nextPageBtn"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
+        </div>
+    </main>
+
+    <style>
+        /* Dropdown menus hidden by default, shown on hover */
+        .nav-dropdown .dropdown-menu,
+        .group .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-0.5rem);
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            /* thin light gray border, not thick black */
+        }
+
+        .nav-dropdown:hover .dropdown-menu,
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            display: block !important;
+        }
+
+        /* Ensure profile icon doesn't get thick border on hover */
+        .group .bg-blue-600 {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* Ensure main navigation hides on mobile correctly */
+        #mainNavigation {
+            transition: all 0.2s ease;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+
+    <script>
+        // Navbar & auth
+        (function () {
+            // Get logged-in username from sessionStorage (no fallback, redirect if missing)
+            const username = sessionStorage.getItem("currentUser");
+            if (!username) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Set profile name in both navbar and dropdown
+            const profileNameNav = document.getElementById("profileNameNav");
+            const profileNameDropdown = document.getElementById("profileNameDropdown");
+            const profileEmail = document.getElementById("profileEmail");
+            if (profileNameNav) profileNameNav.textContent = username;
+            if (profileNameDropdown) profileNameDropdown.textContent = username;
+            // You can set a default email or fetch from session if stored
+            if (profileEmail) profileEmail.textContent = username.toLowerCase() + "@codentrix.com";
+
+            const menuBtn = document.getElementById("menuButton");
+            const navigation = document.getElementById("mainNavigation");
+            function toggleMenu() { if (window.innerWidth < 1024) { navigation.classList.toggle("hidden"); menuBtn.setAttribute("aria-expanded", !navigation.classList.contains("hidden")); } }
+            if (menuBtn && navigation) {
+                const newMenuBtn = menuBtn.cloneNode(true);
+                menuBtn.parentNode.replaceChild(newMenuBtn, menuBtn);
+                newMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(); });
+            }
+            window.addEventListener("resize", () => { if (window.innerWidth >= 1024) { navigation.classList.remove("hidden"); if (menuBtn) menuBtn.setAttribute("aria-expanded", "false"); } });
+            const logoutBtn = document.getElementById("logoutButton");
+            if (logoutBtn) { const newLogoutBtn = logoutBtn.cloneNode(true); logoutBtn.parentNode.replaceChild(newLogoutBtn, logoutBtn); newLogoutBtn.addEventListener("click", () => { sessionStorage.clear(); window.location.href = "login.html"; }); }
+        })();
+    </script>
+
+    <script>
+        // Helper functions
+        function loadData(key, defaultValue) { const data = localStorage.getItem(key); return data ? JSON.parse(data) : defaultValue; }
+        function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function addAuditLog(action, details) {
+            let logs = loadData('assetMgmt_auditLogs', []);
+            // If details is an object, stringify it; otherwise keep as is
+            const detailsStr = typeof details === 'object' ? JSON.stringify(details) : details;
+            logs.push({
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                user: sessionStorage.getItem('currentUser') || 'admin',
+                action: action,
+                details: detailsStr
+            });
+            saveData('assetMgmt_auditLogs', logs);
+        } function isValidEmpCode(code) { return /^[A-Za-z0-9_-]+$/.test(code); }
+        function isValidFullName(name) { return /^[A-Za-z\s\-'\.]+$/.test(name); }
+        function isValidEmail(email) { if (!email) return true; return /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email); }
+        function isValidMobile(mobile) { if (!mobile) return true; return /^\d{10}$/.test(mobile); }
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, (m) => { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+        let employees = loadData('assetMgmt_employees', []);
+        const employeeSearchInput = document.getElementById('employeeSearchInput');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageNumbersDiv = document.getElementById('pageNumbers');
+        const paginationControls = document.getElementById('paginationControls');
+        const rowsPerPage = 5;
+        let currentPage = 1;
+
+        function getFilteredEmployees() {
+            const searchTerm = employeeSearchInput ? employeeSearchInput.value.toLowerCase().trim() : '';
+            if (!searchTerm) return [...employees];
+            return employees.filter(emp => emp.empCode.toLowerCase().includes(searchTerm) || emp.fullName.toLowerCase().includes(searchTerm));
+        }
+
+        function renderPaginationButtons(totalPages) {
+            if (!pageNumbersDiv) return;
+            pageNumbersDiv.innerHTML = '';
+            // Show at most 2 page buttons (current page and next if needed)
+            const firstVisiblePage = currentPage === 1 ? 1 : currentPage - 1;
+            const lastVisiblePage = Math.min(totalPages, firstVisiblePage + 1);
+            for (let page = firstVisiblePage; page <= lastVisiblePage; page++) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = page;
+                button.className = page === currentPage
+                    ? 'h-9 w-9 rounded-lg bg-indigo-600 text-sm font-semibold text-white'
+                    : 'h-9 w-9 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900';
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    renderEmployeeTable();
+                });
+                pageNumbersDiv.appendChild(button);
+            }
+        }
+
+        function renderEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            if (!tbody) return;
+            const filtered = getFilteredEmployees();
+            const totalEmployees = filtered.length;
+
+            if (totalEmployees === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-500">No employees found.</th>';
+                if (paginationControls) paginationControls.classList.add('hidden');
+                return;
+            }
+            if (paginationControls) paginationControls.classList.remove('hidden');
+
+            const totalPages = Math.ceil(totalEmployees / rowsPerPage);
+            if (currentPage > totalPages) currentPage = totalPages;
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const paginatedEmployees = filtered.slice(startIndex, startIndex + rowsPerPage);
+
+            tbody.innerHTML = '';
+            paginatedEmployees.forEach((emp, idx) => {
+                const serialNumber = startIndex + idx + 1;
+                const row = tbody.insertRow();
+                row.className = 'border-b border-slate-100 hover:bg-slate-50';
+                row.innerHTML = `
+                    <td class="px-4 py-2">${serialNumber}</td>
+                    <td class="px-4 py-2 font-medium">${escapeHtml(emp.empCode)}</th>
+                    <td class="px-4 py-2">${escapeHtml(emp.fullName)}</th>
+                    <td class="px-4 py-2">${escapeHtml(emp.department || '-')}</th>
+                    <td class="px-4 py-2">${escapeHtml(emp.email || '-')}</th>
+                    <td class="px-4 py-2">${escapeHtml(emp.mobile || '-')}</th>
+                    <td class="px-4 py-2">${emp.doj || '-'}</th>
+                    <td class="px-4 py-2">${escapeHtml(emp.employmentType || 'Full-time')}</th>
+                    <td class="px-4 py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${emp.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${emp.status || 'Active'}</span></th>
+                    <td class="px-4 py-2 text-center whitespace-nowrap"><div class="flex gap-3 justify-center"><button onclick="editEmployee(${emp.id})" class="w-9 h-9 inline-flex items-center justify-center border border-gray-300 rounded-lg text-indigo-600 hover:bg-indigo-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487a1.875 1.875 0 012.652 2.652l-9.193 9.194a1.875 1.875 0 01-.832.49l-4.829 1.207a.469.469 0 01-.573-.573l1.207-4.829a1.875 1.875 0 01.49-.832l9.194-9.193z"></path></svg></button><button onclick="deleteEmployee(${emp.id})" class="w-9 h-9 inline-flex items-center justify-center border border-gray-300 rounded-lg text-red-600 hover:bg-red-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg></button></div></th>
+                `;
+            });
+            if (prevPageBtn) prevPageBtn.disabled = currentPage === 1;
+            if (nextPageBtn) nextPageBtn.disabled = currentPage === totalPages;
+            renderPaginationButtons(totalPages);
+        }
+
+        // Updated showForm to also hide/show pagination controls
+        function showForm(show) {
+            const formContainer = document.getElementById('employeeFormContainer');
+            const tableContainer = document.getElementById('employeesTableContainer');
+            const searchContainer = document.getElementById('employeeSearchContainer');
+            const addBtnContainer = document.getElementById('addButtonContainer');
+            if (show) {
+                formContainer.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+                searchContainer.classList.add('hidden');
+                addBtnContainer.classList.add('hidden');
+                if (paginationControls) paginationControls.classList.add('hidden');
+            } else {
+                formContainer.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+                searchContainer.classList.remove('hidden');
+                addBtnContainer.classList.remove('hidden');
+                // Only show pagination if there are employees (the table render will handle visibility)
+                if (paginationControls && employees.length > 0) {
+                    paginationControls.classList.remove('hidden');
+                }
+            }
+        }
+
+        function resetForm() { document.getElementById('employeeForm').reset(); document.getElementById('editId').value = ''; document.getElementById('submitBtn').textContent = 'Save Employee'; }
+
+        function saveEmployee(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const empCode = document.getElementById('empCode').value.trim();
+            const fullName = document.getElementById('fullName').value.trim();
+            const department = document.getElementById('department').value;
+            const email = document.getElementById('email').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const doj = document.getElementById('doj').value;
+            const employmentType = document.getElementById('employmentType').value;
+            const status = document.getElementById('status').value;
+            if (!empCode) { alert('Employee Code is required'); return; }
+            if (!isValidEmpCode(empCode)) { alert('Employee Code must contain only letters, numbers, hyphens, underscores.'); return; }
+            if (!fullName) { alert('Full Name is required'); return; }
+            if (!isValidFullName(fullName)) { alert('Full Name must contain only letters, spaces, hyphens, apostrophes, periods.'); return; }
+            if (email && !isValidEmail(email)) { alert('Please enter a valid email address.'); return; }
+            if (mobile && !isValidMobile(mobile)) { alert('Mobile number must be exactly 10 digits.'); return; }
+            if (!editId && employees.some(e => e.empCode === empCode)) { alert('Employee Code already exists.'); return; }
+            if (editId && employees.some(e => e.empCode === empCode && e.id != editId)) { alert('Employee Code already exists.'); return; }
+            const now = new Date().toISOString();
+            if (editId) {
+                const index = employees.findIndex(e => e.id == editId);
+                if (index !== -1) {
+                    employees[index] = { ...employees[index], empCode, fullName, department, email, mobile, doj, employmentType, status, updatedAt: now }; const oldEmp = employees[index];
+                    const changes = [];
+                    if (oldEmp.fullName !== fullName) changes.push(`name from "${oldEmp.fullName}" to "${fullName}"`);
+                    if (oldEmp.department !== department) changes.push(`department from "${oldEmp.department || '-'}" to "${department || '-'}"`);
+                    if (oldEmp.email !== email) changes.push(`email from "${oldEmp.email || '-'}" to "${email || '-'}"`);
+                    if (oldEmp.mobile !== mobile) changes.push(`mobile from "${oldEmp.mobile || '-'}" to "${mobile || '-'}"`);
+                    if (oldEmp.doj !== doj) changes.push(`date of joining from "${oldEmp.doj || '-'}" to "${doj || '-'}"`);
+                    if (oldEmp.employmentType !== employmentType) changes.push(`employment type from "${oldEmp.employmentType || 'Full-time'}" to "${employmentType}"`);
+                    if (oldEmp.status !== status) changes.push(`status from "${oldEmp.status || 'Active'}" to "${status}"`);
+                    const detail = changes.length ? `Employee ${empCode} (${fullName}) updated: ${changes.join(', ')}` : `Employee ${empCode} (${fullName}) updated (no changes)`;
+                    addAuditLog('Edit Employee', detail);
+                }
+            } else {
+                employees.push({ id: Date.now(), empCode, fullName, department, email, mobile, doj, employmentType, status, createdAt: now, updatedAt: now });
+                addAuditLog('Add Employee', `Employee ${empCode} (${fullName}) added`);
+            }
+            saveData('assetMgmt_employees', employees);
+            // Reset to first page after adding/editing
+            currentPage = 1;
+            renderEmployeeTable();
+            showForm(false);
+            resetForm();
+        }
+
+        window.editEmployee = function (id) {
+            const emp = employees.find(e => e.id == id);
+            if (!emp) return;
+            document.getElementById('editId').value = emp.id;
+            document.getElementById('empCode').value = emp.empCode;
+            document.getElementById('fullName').value = emp.fullName;
+            document.getElementById('department').value = emp.department || '';
+            document.getElementById('email').value = emp.email || '';
+            document.getElementById('mobile').value = emp.mobile || '';
+            document.getElementById('doj').value = emp.doj || '';
+            document.getElementById('employmentType').value = emp.employmentType || 'Full-time';
+            document.getElementById('status').value = emp.status || 'Active';
+            document.getElementById('submitBtn').textContent = 'Update Employee';
+            showForm(true);
+        };
+        window.deleteEmployee = function (id) {
+            if (confirm('Delete this employee?')) {
+                const emp = employees.find(e => e.id == id);
+                employees = employees.filter(e => e.id != id);
+                saveData('assetMgmt_employees', employees);
+                addAuditLog('Delete Employee', `Employee ${empCode} (${fullName}) deleted`);
+                // Adjust current page if needed
+                const filtered = getFilteredEmployees();
+                const totalPages = Math.ceil(filtered.length / rowsPerPage);
+                if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+                else if (filtered.length === 0) currentPage = 1;
+                renderEmployeeTable();
+            }
+        };
+
+        // EXPORT FUNCTIONS (unchanged)
+        function getExportData() {
+            const filtered = getFilteredEmployees();
+            return filtered.map((emp, idx) => ({
+                "S.No": idx + 1,
+                "Emp Code": emp.empCode,
+                "Full Name": emp.fullName,
+                "Department": emp.department || '-',
+                "Email": emp.email || '-',
+                "Mobile": emp.mobile || '-',
+                "DOJ": emp.doj || '-',
+                "Employment": emp.employmentType || 'Full-time',
+                "Status": emp.status || 'Active'
+            }));
+        }
+
+        function exportToExcel() {
+            const data = getExportData();
+            if (data.length === 0) { alert("No data to export."); return; }
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Employees");
+            XLSX.writeFile(wb, `Employees_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+        }
+
+        function exportToPDF() {
+            const filtered = getFilteredEmployees();
+            if (filtered.length === 0) { alert("No data to export."); return; }
+            const jspdfLib = window.jspdf || window;
+            if (typeof jspdfLib.jsPDF !== 'function') {
+                console.error("jsPDF not loaded");
+                alert("PDF library not loaded. Please refresh the page and check your internet connection.");
+                return;
+            }
+            const doc = new jspdfLib.jsPDF("landscape");
+            doc.setFontSize(16);
+            doc.text("Employee Records Report", 14, 15);
+            const tableData = filtered.map((emp, idx) => [idx + 1, emp.empCode, emp.fullName, emp.department || '-', emp.email || '-', emp.mobile || '-', emp.doj || '-', emp.employmentType || 'Full-time', emp.status || 'Active']);
+            if (typeof doc.autoTable !== 'function') {
+                console.error("autoTable plugin not loaded");
+                alert("PDF table plugin not loaded. Please refresh the page.");
+                return;
+            }
+            doc.autoTable({
+                startY: 25,
+                head: [["S.No", "Emp Code", "Full Name", "Department", "Email", "Mobile", "DOJ", "Employment", "Status"]],
+                body: tableData,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+            doc.save(`Employees_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.pdf`);
+        }
+
+        // Event listeners
+        document.getElementById('employeeForm').addEventListener('submit', saveEmployee);
+        document.getElementById('showFormBtn').addEventListener('click', () => { resetForm(); showForm(true); });
+        document.getElementById('cancelFormBtn').addEventListener('click', () => { resetForm(); showForm(false); });
+        if (employeeSearchInput) {
+            employeeSearchInput.addEventListener('input', () => {
+                currentPage = 1;
+                renderEmployeeTable();
+            });
+        }
+        if (prevPageBtn) {
+            prevPageBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderEmployeeTable();
+                }
+            });
+        }
+        if (nextPageBtn) {
+            nextPageBtn.addEventListener('click', () => {
+                const filtered = getFilteredEmployees();
+                const totalPages = Math.ceil(filtered.length / rowsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderEmployeeTable();
+                }
+            });
+        }
+        document.getElementById('excelExportBtn').addEventListener('click', exportToExcel);
+        document.getElementById('pdfExportBtn').addEventListener('click', exportToPDF);
+
+        renderEmployeeTable();
+    </script>
+</body>
+
+</html>

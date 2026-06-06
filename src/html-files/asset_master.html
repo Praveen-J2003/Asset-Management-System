@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Master</title>
+    <link rel="stylesheet" href="../css-files/output.css">
+    <!-- SheetJS for Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- jsPDF and autoTable -->
+    <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+
+<body class="min-h-screen overflow-x-hidden bg-slate-100 text-slate-900">
+
+    <!-- ========== NAVBAR (unchanged) ========== -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+        <div class="flex h-[72px] items-center justify-between px-4 md:px-8 lg:px-12">
+            <div class="flex shrink-0 items-center gap-2">
+                <button id="menuButton" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                    aria-label="Open navigation" aria-expanded="false">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-3">
+                    <img src="../images/Logo.jpg" alt="Codentrix Technologies Logo"
+                        class="h-11 w-11 rounded-full bg-white object-contain">
+                    <span class="hidden text-xl font-bold tracking-tight text-black sm:block">Codentrix</span>
+                </div>
+            </div>
+
+            <nav id="mainNavigation"
+                class="absolute left-0 top-[72px] hidden w-full border-t border-slate-100 bg-white px-4 py-4 shadow-md lg:static lg:ml-12 lg:flex lg:w-auto lg:flex-1 lg:items-center lg:justify-start lg:gap-10 lg:border-0 lg:p-0 lg:shadow-none"
+                aria-label="Main navigation">
+                <a href="dashboard.html"
+                    class="block py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Dashboard</a>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Masters
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="category_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Category
+                            Master</a>
+                        <a href="asset_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Master</a>
+                        <a href="employee_master.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Employee
+                            Master</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Transactions
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-48 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="asset_assignment.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Assignment</a>
+                        <a href="asset_return.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Return</a>
+                        <a href="asset_transfer.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Asset
+                            Transfer</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown relative">
+                    <button
+                        class="flex w-full items-center gap-2 py-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 lg:text-base">Reports
+                        <span class="text-xs">&#9660;</span></button>
+                    <div
+                        class="dropdown-menu hidden space-y-1 rounded-xl bg-white py-2 lg:absolute lg:left-0 lg:top-full lg:w-44 lg:border lg:border-slate-100 lg:shadow-xl">
+                        <a href="audit_log.html"
+                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Audit
+                            Log</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="relative group ml-auto order-2 md:order-3 flex items-center gap-2 cursor-pointer">
+                <div
+                    class="w-9 h-9 md:w-10 md:h-10 bg-blue-600 rounded-full flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="hidden sm:block">
+                    <p class="text-gray-800 font-semibold text-sm" id="profileNameNav">Admin</p>
+                    <p class="text-gray-500 text-xs">Admin</p>
+                </div>
+                <i class="fas fa-chevron-down text-gray-500 text-xs transition-transform group-hover:rotate-180"></i>
+
+                <!-- Profile Dropdown Menu -->
+                <div
+                    class="dropdown-menu absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white border border-gray-200 rounded-xl shadow-xl opacity-0 invisible -translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-30 origin-top-right max-w-[calc(100vw-1.5rem)]">
+                    <div class="px-4 py-4 border-b border-gray-100 rounded-t-xl bg-gray-50 flex items-center gap-3">
+                        <div class="w-11 h-11 bg-blue-600 rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-gray-800 font-semibold" id="profileNameDropdown">Admin</p>
+                            <p class="text-gray-500 text-xs">Admin</p>
+                            <p class="text-gray-500 text-xs mt-1 break-all" id="profileEmail">admin@codentrix.com</p>
+                        </div>
+                    </div>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-user-circle w-4 text-gray-500"></i> My Profile
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fas fa-lock w-4 text-gray-500"></i> Change Password
+                    </a>
+                    <hr class="border-gray-100 my-1">
+                    <button id="logoutButton"
+                        class="flex items-center gap-3 w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 rounded-b-xl transition">
+                        <i class="fas fa-sign-out-alt w-4"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-4 py-5 sm:py-6 md:px-8 lg:px-9 lg:py-7">
+        <!-- Header: title and Add button -->
+        <div class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Asset Master</h1>
+            <div id="addButtonContainer">
+                <button id="showFormBtn"
+                    class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-indigo-700 sm:w-auto">+
+                    Add New Asset</button>
+            </div>
+        </div>
+
+        <!-- Asset Form (hidden) -->
+        <div id="assetFormContainer" class="mb-6 hidden sm:mb-8">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-6">
+                <h2 class="hidden" id="formTitle">Add Asset</h2>
+                <form id="assetForm">
+                    <input type="hidden" id="editId" value="">
+                    <div class="form-grid">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Asset ID <span
+                                        class="text-red-500">*</span></label>
+                                <input type="text" id="assetId" required
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="Letters, numbers, hyphens, underscores only">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Asset Name <span
+                                        class="text-red-500">*</span></label>
+                                <input type="text" id="assetName" required
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    placeholder="Letters and spaces only">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Category <span
+                                        class="text-red-500">*</span></label>
+                                <select id="categoryId" required
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="">-- Select Category --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Brand</label>
+                                <input type="text" id="brand"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Model</label>
+                                <input type="text" id="model"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Serial Number</label>
+                                <input type="text" id="serialNo"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Purchase Date</label>
+                                <input type="date" id="purchaseDate"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Cost ($)</label>
+                                <input type="number" step="0.01" id="cost"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <button type="button" id="cancelFormBtn"
+                            class="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 transition hover:bg-slate-50">Cancel</button>
+                        <button type="submit" id="submitBtn"
+                            class="rounded-lg bg-indigo-600 px-4 py-2 text-white transition hover:bg-indigo-700">Save
+                            Asset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SEARCH + FILTERS + EXPORT BUTTONS (evenly spaced) -->
+        <div id="filterControlsContainer" class="mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                <!-- Search input (now flexible) -->
+                <div class="flex-1">
+                    <div class="relative">
+                        <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search by Asset ID or Name..."
+                            class="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Filter by Category -->
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                    <select id="categoryFilter"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+
+                <!-- Filter by Status -->
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                    <select id="statusFilter"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">All Status</option>
+                        <option value="Available">Available</option>
+                        <option value="Assigned">Assigned</option>
+                    </select>
+                </div>
+
+                <!-- Export Icons (Excel + PDF) -->
+                <div class="flex gap-2 shrink-0 items-end pb-0.5">
+                    <button id="excelExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-green-50 hover:border-green-300 transition"
+                        title="Export to Excel">
+                        <img src="../images/excel.png" alt="Export to Excel" class="w-5 h-5 object-contain">
+                    </button>
+                    <button id="pdfExportBtn"
+                        class="p-2 rounded-lg border border-slate-300 hover:bg-red-50 hover:border-red-300 transition"
+                        title="Export to PDF">
+                        <img src="../images/pdf.png" alt="Export to PDF" class="w-5 h-5 object-contain">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assets Table -->
+        <div id="assetsTableContainer">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-[1100px] w-full text-sm">
+                        <thead class="bg-slate-100 border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">S.No</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Asset ID</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Name</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Category</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Brand</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Model</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Serial No</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Purchase Date</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Cost</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Status</th>
+                                <th class="px-4 py-3 text-center font-semibold text-slate-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetTableBody">
+                            <tr>
+                                <td colspan="11" class="text-center py-6 text-slate-500">Loading assets...</th>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="paginationControls" class="mt-4 flex items-center justify-end gap-2">
+                <button type="button" id="prevPageBtn"
+                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
+                <div id="pageNumbers" class="flex items-center gap-2"></div>
+                <button type="button" id="nextPageBtn"
+                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* Dropdown menus hidden by default, shown on hover */
+        .nav-dropdown .dropdown-menu,
+        .group .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-0.5rem);
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            /* thin light gray border, not thick black */
+        }
+
+        .nav-dropdown:hover .dropdown-menu,
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            display: block !important;
+        }
+
+        /* Ensure profile icon doesn't get thick border on hover */
+        .group .bg-blue-600 {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* Ensure main navigation hides on mobile correctly */
+        #mainNavigation {
+            transition: all 0.2s ease;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+
+    <script>
+        // Navbar & auth (unchanged)
+        (function () {
+            const username = sessionStorage.getItem("currentUser");
+            if (!username) {
+                window.location.href = "login.html";
+                return;
+            }
+            const profileNameNav = document.getElementById("profileNameNav");
+            const profileNameDropdown = document.getElementById("profileNameDropdown");
+            const profileEmail = document.getElementById("profileEmail");
+            if (profileNameNav) profileNameNav.textContent = username;
+            if (profileNameDropdown) profileNameDropdown.textContent = username;
+            // You can set a default email or fetch from session if stored
+            if (profileEmail) profileEmail.textContent = username.toLowerCase() + "@codentrix.com";
+
+            const menuBtn = document.getElementById("menuButton");
+            const navigation = document.getElementById("mainNavigation");
+            function toggleMenu() { if (window.innerWidth < 1024) { navigation.classList.toggle("hidden"); menuBtn.setAttribute("aria-expanded", !navigation.classList.contains("hidden")); } }
+            if (menuBtn && navigation) {
+                const newMenuBtn = menuBtn.cloneNode(true);
+                menuBtn.parentNode.replaceChild(newMenuBtn, menuBtn);
+                newMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(); });
+            }
+            window.addEventListener("resize", () => { if (window.innerWidth >= 1024) { navigation.classList.remove("hidden"); if (menuBtn) menuBtn.setAttribute("aria-expanded", "false"); } });
+            const logoutBtn = document.getElementById("logoutButton");
+            if (logoutBtn) { const newLogoutBtn = logoutBtn.cloneNode(true); logoutBtn.parentNode.replaceChild(newLogoutBtn, logoutBtn); newLogoutBtn.addEventListener("click", () => { sessionStorage.clear(); window.location.href = "login.html"; }); }
+        })();
+    </script>
+
+    <script>
+        // Helper functions
+        function loadData(key, defaultValue) { const data = localStorage.getItem(key); return data ? JSON.parse(data) : defaultValue; }
+        function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function addAuditLog(action, details) {
+            let logs = loadData('assetMgmt_auditLogs', []);
+            // If details is an object, stringify it; otherwise keep as is
+            const detailsStr = typeof details === 'object' ? JSON.stringify(details) : details;
+            logs.push({
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                user: sessionStorage.getItem('currentUser') || 'admin',
+                action: action,
+                details: detailsStr
+            });
+            saveData('assetMgmt_auditLogs', logs);
+        }        // Updated: allow alphanumeric, hyphens, underscores for Asset ID
+        function isValidAssetId(value) { return /^[A-Za-z0-9\-_]+$/.test(value); }
+        function isValidAssetName(value) { return /^[A-Za-z\s\-'\.]+$/.test(value); }
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m); }
+
+        // Load categories from localStorage (no hardcoded defaults)
+        let categories = loadData('assetMgmt_categories', []);
+        let assets = loadData('assetMgmt_assets', []);
+
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilterSelect = document.getElementById('categoryFilter');
+        const statusFilterSelect = document.getElementById('statusFilter');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageNumbers = document.getElementById('pageNumbers');
+        const paginationControls = document.getElementById('paginationControls');
+        const rowsPerPage = 3;
+        let currentPage = 1;
+
+        function populateCategoryFilter() {
+            categoryFilterSelect.innerHTML = '<option value="">All Categories</option>';
+            categories.forEach(cat => {
+                categoryFilterSelect.innerHTML += `<option value="${cat.catId}">${cat.name}</option>`;
+            });
+        }
+
+        function getFilteredAssets() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const categoryId = categoryFilterSelect.value;
+            const status = statusFilterSelect.value;
+            let filtered = [...assets];
+            if (searchTerm) filtered = filtered.filter(asset => asset.assetId.toLowerCase().includes(searchTerm) || asset.name.toLowerCase().includes(searchTerm));
+            if (categoryId) filtered = filtered.filter(asset => asset.categoryId == categoryId);
+            if (status) filtered = filtered.filter(asset => asset.status === status);
+            return filtered;
+        }
+
+        function renderAssetTable() {
+            const tbody = document.getElementById('assetTableBody');
+            if (!tbody) return;
+            let filtered = getFilteredAssets();
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="text-center py-6 text-slate-500">No assets found.</th>';
+                if (paginationControls) paginationControls.classList.add('hidden');
+                return;
+            }
+            if (paginationControls) paginationControls.classList.remove('hidden');
+            const totalPages = Math.ceil(filtered.length / rowsPerPage);
+            if (currentPage > totalPages) currentPage = totalPages;
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const paginatedAssets = filtered.slice(startIndex, startIndex + rowsPerPage);
+            tbody.innerHTML = '';
+            paginatedAssets.forEach((asset, idx) => {
+                const serialNumber = startIndex + idx + 1;
+                // Use catId for lookup
+                const categoryName = categories.find(c => c.catId == asset.categoryId)?.name || 'Unknown';
+                const row = tbody.insertRow();
+                row.className = 'border-b border-slate-100 hover:bg-slate-50';
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-left">${serialNumber}</td>
+                    <td class="px-4 py-2 font-medium">${escapeHtml(asset.assetId)}</th>
+                    <td class="px-4 py-2">${escapeHtml(asset.name)}</th>
+                    <td class="px-4 py-2">${escapeHtml(categoryName)}</th>
+                    <td class="px-4 py-2">${escapeHtml(asset.brand || '-')}</th>
+                    <td class="px-4 py-2">${escapeHtml(asset.model || '-')}</th>
+                    <td class="px-4 py-2">${escapeHtml(asset.serialNo || '-')}</th>
+                    <td class="px-4 py-2">${asset.purchaseDate || '-'}</th>
+                    <td class="px-4 py-2">$${asset.cost ? asset.cost.toFixed(2) : '0.00'}</th>
+                    <td class="px-4 py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${asset.status === 'Available' ? 'bg-green-100 text-green-800' : asset.status === 'Assigned' ? 'bg-blue-100 text-blue-800' : asset.status === 'Repair' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${asset.status || 'Available'}</span></th>
+                    <td class="px-4 py-2 text-center whitespace-nowrap"><div class="flex gap-3 justify-center"><button onclick="editAsset(${asset.id})" class="w-9 h-9 inline-flex items-center justify-center border border-gray-300 rounded-lg text-indigo-600 hover:bg-indigo-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487a1.875 1.875 0 012.652 2.652l-9.193 9.194a1.875 1.875 0 01-.832.49l-4.829 1.207a.469.469 0 01-.573-.573l1.207-4.829a1.875 1.875 0 01.49-.832l9.194-9.193z"></path></svg></button><button onclick="deleteAsset(${asset.id})" class="w-9 h-9 inline-flex items-center justify-center border border-gray-300 rounded-lg text-red-600 hover:bg-red-50"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg></button></div></th>
+                `;
+            });
+            if (prevPageBtn) prevPageBtn.disabled = currentPage === 1;
+            if (nextPageBtn) nextPageBtn.disabled = currentPage === totalPages;
+            renderPaginationButtons(totalPages);
+        }
+
+        function renderPaginationButtons(totalPages) {
+            if (!pageNumbers) return;
+            pageNumbers.innerHTML = '';
+            const firstVisiblePage = currentPage === 1 ? 1 : currentPage - 1;
+            const lastVisiblePage = Math.min(totalPages, firstVisiblePage + 1);
+            for (let page = firstVisiblePage; page <= lastVisiblePage; page++) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = page;
+                button.className = page === currentPage ? 'h-9 w-9 rounded-lg bg-indigo-600 text-sm font-semibold text-white' : 'h-9 w-9 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-900 transition hover:border-indigo-600 hover:bg-indigo-600 hover:text-slate-900';
+                button.addEventListener('click', () => { currentPage = page; renderAssetTable(); });
+                pageNumbers.appendChild(button);
+            }
+        }
+
+        function populateCategoryDropdown() {
+            const select = document.getElementById('categoryId');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- Select Category --</option>';
+            categories.forEach(cat => {
+                select.innerHTML += `<option value="${cat.catId}">${cat.name}</option>`;
+            });
+        }
+
+        function showForm(show) {
+            const formContainer = document.getElementById('assetFormContainer');
+            const tableContainer = document.getElementById('assetsTableContainer');
+            const filterControls = document.getElementById('filterControlsContainer');
+            const addButtonContainer = document.getElementById('addButtonContainer');
+            if (show) {
+                // Refresh category dropdown before showing (in case categories were updated)
+                populateCategoryDropdown();
+                formContainer.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+                if (filterControls) filterControls.classList.add('hidden');
+                if (addButtonContainer) addButtonContainer.classList.add('hidden');
+            } else {
+                formContainer.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+                if (filterControls) filterControls.classList.remove('hidden');
+                if (addButtonContainer) addButtonContainer.classList.remove('hidden');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('assetForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('formTitle').innerText = 'Add Asset';
+            document.getElementById('submitBtn').textContent = 'Save Asset';
+        }
+
+        function saveAsset(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const assetId = document.getElementById('assetId').value.trim();
+            const name = document.getElementById('assetName').value.trim();
+            // Get categoryId as string (no parseInt)
+            const categoryId = document.getElementById('categoryId').value;
+            const brand = document.getElementById('brand').value.trim();
+            const model = document.getElementById('model').value.trim();
+            const serialNo = document.getElementById('serialNo').value.trim();
+            const purchaseDate = document.getElementById('purchaseDate').value;
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+
+            if (!assetId) { alert('Asset ID is required'); return; }
+            if (!isValidAssetId(assetId)) { alert('Asset ID can only contain letters, numbers, hyphens, and underscores.'); return; }
+            if (!name) { alert('Asset Name is required'); return; }
+            if (!isValidAssetName(name)) { alert('Asset Name must contain only letters, spaces, hyphens, apostrophes, periods.'); return; }
+            if (!categoryId) { alert('Category is required'); return; }
+            if (cost < 0) { alert('Cost cannot be negative'); return; }
+            if (!editId && assets.some(a => a.assetId === assetId)) { alert('Asset ID already exists.'); return; }
+            if (editId && assets.some(a => a.assetId === assetId && a.id != editId)) { alert('Asset ID already exists.'); return; }
+
+            const now = new Date().toISOString();
+            if (editId) {
+                const index = assets.findIndex(a => a.id == editId);
+                if (index !== -1) {
+                    assets[index] = { ...assets[index], assetId, name, categoryId, brand, model, serialNo, purchaseDate, cost, updatedAt: now };
+                    const oldAsset = assets[index];
+                    const changes = [];
+                    if (oldAsset.name !== name) changes.push(`name from "${oldAsset.name}" to "${name}"`);
+                    if (oldAsset.categoryId !== categoryId) changes.push(`category changed`);
+                    if (oldAsset.brand !== brand) changes.push(`brand from "${oldAsset.brand || '-'}" to "${brand || '-'}"`);
+                    if (oldAsset.model !== model) changes.push(`model from "${oldAsset.model || '-'}" to "${model || '-'}"`);
+                    if (oldAsset.serialNo !== serialNo) changes.push(`serial number changed`);
+                    if (oldAsset.purchaseDate !== purchaseDate) changes.push(`purchase date from "${oldAsset.purchaseDate || '-'}" to "${purchaseDate || '-'}"`);
+                    if (oldAsset.cost !== cost) changes.push(`cost from $${oldAsset.cost?.toFixed(2) || '0'} to $${cost.toFixed(2)}`);
+                    const detail = changes.length ? `Asset ${assetId} (${name}) updated: ${changes.join(', ')}` : `Asset ${assetId} (${name}) updated (no changes)`;
+                    addAuditLog('Edit Asset', detail);
+                }
+            } else {
+                assets.push({ id: Date.now(), assetId, name, categoryId, brand, model, serialNo, purchaseDate, cost, status: 'Available', createdAt: now, updatedAt: now });
+                addAuditLog('Add Asset', `Asset ${assetId} (${name}) added`);
+            }
+            saveData('assetMgmt_assets', assets);
+            renderAssetTable();
+            showForm(false);
+            resetForm();
+        }
+
+        window.editAsset = function (id) {
+            const asset = assets.find(a => a.id == id);
+            if (!asset) return;
+            document.getElementById('editId').value = asset.id;
+            document.getElementById('assetId').value = asset.assetId;
+            document.getElementById('assetName').value = asset.name;
+            document.getElementById('categoryId').value = asset.categoryId;
+            document.getElementById('brand').value = asset.brand || '';
+            document.getElementById('model').value = asset.model || '';
+            document.getElementById('serialNo').value = asset.serialNo || '';
+            document.getElementById('purchaseDate').value = asset.purchaseDate || '';
+            document.getElementById('cost').value = asset.cost || '';
+            document.getElementById('formTitle').innerText = 'Edit Asset';
+            document.getElementById('submitBtn').textContent = 'Update Asset';
+            showForm(true);
+        };
+
+        window.deleteAsset = function (id) {
+            if (confirm('Delete this asset?')) {
+                const asset = assets.find(a => a.id == id);
+                assets = assets.filter(a => a.id != id);
+                saveData('assetMgmt_assets', assets);
+                addAuditLog('Delete Asset', `Asset ${assetId} (${name}) deleted`);
+                renderAssetTable();
+            }
+        };
+
+        // ==================== EXPORT FUNCTIONS ====================
+        function getExportData() {
+            const filtered = getFilteredAssets();
+            return filtered.map((asset, idx) => {
+                const categoryName = categories.find(c => c.catId == asset.categoryId)?.name || 'Unknown';
+                return {
+                    "S.No": idx + 1,
+                    "Asset ID": asset.assetId,
+                    "Name": asset.name,
+                    "Category": categoryName,
+                    "Brand": asset.brand || '-',
+                    "Model": asset.model || '-',
+                    "Serial Number": asset.serialNo || '-',
+                    "Purchase Date": asset.purchaseDate || '-',
+                    "Cost ($)": asset.cost ? asset.cost.toFixed(2) : '0.00',
+                    "Status": asset.status || 'Available'
+                };
+            });
+        }
+
+        function exportToExcel() {
+            const data = getExportData();
+            if (data.length === 0) { alert("No data to export."); return; }
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Assets");
+            XLSX.writeFile(wb, `Assets_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+        }
+
+        function exportToPDF() {
+            const filtered = getFilteredAssets();
+            if (filtered.length === 0) { alert("No data to export."); return; }
+            const jspdfLib = window.jspdf || window;
+            if (typeof jspdfLib.jsPDF !== 'function') { alert("PDF library not loaded."); return; }
+            const doc = new jspdfLib.jsPDF("landscape");
+            doc.setFontSize(16);
+            doc.text("Asset Records Report", 14, 15);
+            const tableData = filtered.map((asset, idx) => {
+                const categoryName = categories.find(c => c.catId == asset.categoryId)?.name || 'Unknown';
+                return [idx + 1, asset.assetId, asset.name, categoryName, asset.brand || '-', asset.model || '-', asset.serialNo || '-', asset.purchaseDate || '-', asset.cost ? `$${asset.cost.toFixed(2)}` : '$0.00', asset.status || 'Available'];
+            });
+            if (typeof doc.autoTable !== 'function') { alert("PDF table plugin not loaded."); return; }
+            doc.autoTable({
+                startY: 25,
+                head: [["S.No", "Asset ID", "Name", "Category", "Brand", "Model", "Serial No", "Purchase Date", "Cost ($)", "Status"]],
+                body: tableData,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+            doc.save(`Assets_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.pdf`);
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', () => { currentPage = 1; renderAssetTable(); });
+        categoryFilterSelect.addEventListener('change', () => { currentPage = 1; renderAssetTable(); });
+        statusFilterSelect.addEventListener('change', () => { currentPage = 1; renderAssetTable(); });
+        prevPageBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderAssetTable(); } });
+        nextPageBtn.addEventListener('click', () => { const totalPages = Math.ceil(getFilteredAssets().length / rowsPerPage); if (currentPage < totalPages) { currentPage++; renderAssetTable(); } });
+        document.getElementById('assetForm').addEventListener('submit', saveAsset);
+        document.getElementById('showFormBtn').addEventListener('click', () => { resetForm(); showForm(true); });
+        document.getElementById('cancelFormBtn').addEventListener('click', () => { resetForm(); showForm(false); });
+        document.getElementById('excelExportBtn').addEventListener('click', exportToExcel);
+        document.getElementById('pdfExportBtn').addEventListener('click', exportToPDF);
+
+        populateCategoryDropdown();
+        populateCategoryFilter();
+        renderAssetTable();
+    </script>
+</body>
+
+</html>
